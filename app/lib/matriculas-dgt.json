@@ -1,6 +1,6 @@
 {
   "fuente": "DGT, microdatos de matriculaciones (DGT en cifras): letras de la última matrícula asignada",
-  "actualizado": "2026-11-23",
+  "actualizado": "2026-11-30",
   "finDeMes": {
     "2014-12": "JBY",
     "2015-01": "JCK",
@@ -162,6 +162,11 @@
     "2026-11-18": "NVF",
     "2026-11-19": "NVG",
     "2026-11-20": "NVH",
-    "2026-11-22": "NVH"
+    "2026-11-22": "NVH",
+    "2026-11-23": "NVH",
+    "2026-11-24": "NVJ",
+    "2026-11-25": "NVK",
+    "2026-11-26": "NVL",
+    "2026-11-27": "NVN"
   }
 }
