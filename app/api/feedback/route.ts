@@ -3,6 +3,7 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { contar } from "../../lib/contadores";
 import { slugModelo } from "../../lib/fichas";
 import { redis } from "../../lib/redis";
+import { ipDe } from "../../lib/ip";
 
 // Máximo 20 votos por hora y por IP, para que nadie infle los números
 const limite = redis
@@ -13,18 +14,13 @@ const limite = redis
     })
   : null;
 
-function getIp(req: Request) {
-  const xff = req.headers.get("x-forwarded-for");
-  return xff?.split(",")[0].trim() || req.headers.get("x-real-ip") || "anon";
-}
-
 export async function POST(req: Request) {
   try {
     // Sin Redis (por ejemplo en local) no hace nada, pero no da error
     if (!redis) return NextResponse.json({ ok: true });
 
     if (limite) {
-      const { success } = await limite.limit(getIp(req));
+      const { success } = await limite.limit(ipDe(req.headers));
       if (!success) return NextResponse.json({ ok: false }, { status: 429 });
     }
 

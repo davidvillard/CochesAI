@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { contar } from "../../lib/contadores";
 import { redis } from "../../lib/redis";
+import { ipDe } from "../../lib/ip";
 
 // Analítica propia, sin cookies ni identificadores. El navegador avisa de
 // "se ha visto esta página" o "se ha usado esta herramienta" y aquí solo se
@@ -129,7 +130,7 @@ export async function POST(req: Request) {
   if (!redis || Number(req.headers.get("content-length") ?? 0) > 2000) return nada;
 
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "anon";
+    const ip = ipDe(req.headers);
     if (limite && !(await limite.limit(ip)).success) return nada;
 
     const cuerpo = (await req.json()) as Cuerpo;

@@ -15,6 +15,7 @@ import { redis } from "../lib/redis";
 import { CLAVES_DGT, fichasPorClave, marcaYModelo, modelo as modeloDgt } from "../lib/ventas";
 import { ESTADOS, aniosModelo, tasar, type Estado } from "../lib/tasacion";
 import { metadatos } from "../lib/seo";
+import { ipDe } from "../lib/ip";
 
 export const metadata: Metadata = metadatos({
   titulo: "¿Cuánto vale mi coche? Tasación orientativa gratis",
@@ -44,7 +45,7 @@ const limiteFichas = redis
 async function puedeCrear() {
   if (!limiteFichas) return true;
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "anon";
+  const ip = ipDe(h);
   try {
     return (await limiteFichas.limit(ip)).success;
   } catch (err) {

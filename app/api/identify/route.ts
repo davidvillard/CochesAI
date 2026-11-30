@@ -10,6 +10,7 @@ import {
   registrarModelo,
   slugModelo,
 } from "../../lib/fichas";
+import { ipDe } from "../../lib/ip";
 import {
   MODELS,
   extraerJson,
@@ -56,11 +57,6 @@ const limiteGlobal = redis
       limiter: Ratelimit.slidingWindow(LIMITE_GLOBAL, "1 d"),
     })
   : null;
-
-function getIp(req: Request) {
-  const xff = req.headers.get("x-forwarded-for");
-  return xff?.split(",")[0].trim() || req.headers.get("x-real-ip") || "anon";
-}
 
 // Si Redis falla, dejamos pasar la petición en vez de tumbar la web
 async function comprobar(limite: Ratelimit | null, clave: string) {
@@ -184,7 +180,7 @@ export async function POST(req: Request) {
     }
 
     // 2) Límite por IP
-    const ip = getIp(req);
+    const ip = ipDe(req.headers);
     const porIp = await comprobar(limitePorIp, ip);
     if (!porIp.success) {
       await contar("rechazados_ip");

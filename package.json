@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@solar-icons/react": "^2.3.2",
-    "@upstash/ratelimit": "^2.2.0",
-    "@upstash/redis": "^1.39.0",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "next": "16.3.8",
     "react": "19.2.8",
     "react-dom": "19.2.8",
