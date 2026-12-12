@@ -143,6 +143,35 @@ const ultimaLetra = LETRAS.indexOf(
 );
 export const LETRAS_USADAS = [...LETRAS.slice(0, ultimaLetra + 1)];
 
+// Primera letra que todavía no se ha empezado a asignar (tras la N, la P)
+export const SIGUIENTE_LETRA = LETRAS[ultimaLetra + 1] ?? null;
+
+// Fecha aproximada en que empezará a asignarse una combinación que aún no ha
+// llegado, siguiendo al ritmo de los últimos meses. null si ya se ha asignado.
+export function fechaDeLlegada(letras: string) {
+  const fin = PUNTOS[PUNTOS.length - 1];
+  const objetivo = indice(letras.toUpperCase().padEnd(3, "B"));
+  if (objetivo <= fin.i) return null;
+  return new Date(fin.t + ((objetivo - fin.i) / (RITMO_DIARIO / 10000)) * DIA);
+}
+
+// Últimos meses completos con dato de la DGT, del más reciente al más antiguo:
+// primera matrícula del mes y cuántas se asignaron (10.000 por combinación de
+// letras, así que es una cifra aproximada)
+export function ultimosMeses(n = 12) {
+  return INICIOS.slice(-n - 1)
+    .slice(0, -1)
+    .map((m, i, l) => {
+      const siguiente = INICIOS[INICIOS.length - l.length + i];
+      return {
+        mes: m,
+        primera: combinacion(m.indice),
+        asignadas: (siguiente.indice - m.indice) * 10000,
+      };
+    })
+    .reverse();
+}
+
 export type Rango = {
   prefijo: string;
   desde: Mes;
