@@ -147,6 +147,29 @@ export const puestosPorProvincia = (clave: string) =>
     return { slug: p.slug, nombre: p.nombre, puesto: i >= 0 ? i + 1 : null };
   });
 
+// Modelos del ranking de una provincia que pesan bastante más allí que en el
+// conjunto de España, en proporción a los turismos matriculados en cada sitio
+// (ventas del modelo / total de turismos). Es el dato propio de cada provincia:
+// "en Huesca el Duster pesa 3,8 veces más que en España". Por debajo de 30
+// unidades la proporción baila demasiado en las provincias pequeñas.
+const MIN_UNIDADES_DISTINTIVO = 30;
+const MIN_VECES_DISTINTIVO = 1.5;
+
+export function distintivosProvincia(
+  p: { total: number; ranking: [string, number][] },
+  max = 3
+) {
+  return p.ranking
+    .map(([clave, unidades], i) => {
+      const m = MODELOS[clave];
+      const veces = m?.nuevos ? unidades / p.total / (m.nuevos / TOTAL) : 0;
+      return { clave, unidades, puesto: i + 1, puestoEspana: m?.puesto, veces };
+    })
+    .filter((d) => d.unidades >= MIN_UNIDADES_DISTINTIVO && d.veces >= MIN_VECES_DISTINTIVO)
+    .sort((a, b) => b.veces - a.veces)
+    .slice(0, max);
+}
+
 // ---------- Formato ----------
 
 export const pct = (parte: number, total: number) =>
