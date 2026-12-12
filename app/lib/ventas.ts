@@ -108,6 +108,15 @@ export function ventasDeFicha(slug: string) {
   return clave ? { clave, ...MODELOS[clave] } : null;
 }
 
+// Una ficha solo se ofrece a Google (sitemap y meta robots) si su modelo tiene
+// ventas de verdad en la DGT: entonces la página lleva datos propios (ventas por
+// mes, provincia y combustible). Sin ellos solo queda el texto generado con IA,
+// y tras la core update de noviembre de 2026 Google dejó de indexar ese tipo de
+// páginas. Las demás siguen accesibles y enlazadas, pero con noindex.
+export const MIN_MATRICULAS_INDEXAR = 300;
+export const fichaIndexable = (slug: string) =>
+  (ventasDeFicha(slug)?.total ?? 0) >= MIN_MATRICULAS_INDEXAR;
+
 // Para enlazar los rankings con las fichas que existen: clave DGT -> slug de ficha
 export function fichasPorClave(slugs: string[]) {
   const r = new Map<string, string>();

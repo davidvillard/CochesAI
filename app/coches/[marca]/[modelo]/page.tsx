@@ -16,6 +16,7 @@ import {
   urlsDeFichas,
 } from "../../../lib/fichas";
 import { SITE_URL, metadatos } from "../../../lib/seo";
+import { fichaIndexable } from "../../../lib/ventas";
 
 type Props = { params: Promise<{ marca: string; modelo: string }> };
 
@@ -38,6 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `Fallos comunes del ${nombre} por motor y generación (${fallos.join(", ")}…), qué revisar antes de comprarlo y su precio de segunda mano en España.`
       : f.resumen,
     ruta: urlFicha(f.slug),
+    // Sin ventas en la DGT la ficha es solo texto generado con IA: no se indexa
+    indexar: fichaIndexable(f.slug),
   });
 }
 
