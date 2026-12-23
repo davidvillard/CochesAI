@@ -40,6 +40,8 @@ jobs:
         run: npm run matriculas
 
       - name: Guardar y publicar si hay cambios
+        # Aunque fallen las ventas, las matrículas ya descargadas se publican
+        if: ${{ !cancelled() }}
         run: |
           if git diff --quiet -- app/lib/matriculas-dgt.json app/lib/ventas-dgt.json; then
             echo "Sin datos nuevos de la DGT"

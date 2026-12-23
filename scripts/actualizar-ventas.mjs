@@ -129,9 +129,23 @@ async function leerMes(a, m) {
 }
 
 // ¿Existe ya el fichero de ese mes?
+// Solo un 404 significa "aún no publicado". Cualquier otra respuesta es un fallo
+// de la DGT: se reintenta y, si sigue, la tarea falla y GitHub avisa. Antes se
+// tomaba como "aún no publicado" y noviembre de 2026 se quedó sin cargar.
 async function publicado(a, m) {
-  const res = await fetch(urlMes(a, m), { method: "HEAD", headers: UA });
-  return res.ok;
+  let fallo;
+  for (let intento = 1; intento <= 3; intento++) {
+    try {
+      const res = await fetch(urlMes(a, m), { method: "HEAD", headers: UA });
+      if (res.ok) return true;
+      if (res.status === 404) return false;
+      fallo = `respuesta ${res.status}`;
+    } catch (e) {
+      fallo = e.message;
+    }
+    if (intento < 3) await new Promise((r) => setTimeout(r, intento * 30_000));
+  }
+  throw new Error(`No se pudo comprobar ${a}-${dos(m)}: ${fallo}`);
 }
 
 async function main() {
